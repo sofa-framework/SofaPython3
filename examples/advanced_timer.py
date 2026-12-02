@@ -58,7 +58,7 @@ def createScene(root):
 
     # AnimationLoop
     root.addObject('NewtonRaphson' ,  maxNbIterationsNewton=5,
-                   maxNbIterationsLineSearch=1, alwaysAdvanceNewton=True)
+                   maxNbIterationsLineSearch=1, alwaysAdvanceTime=True)
 
     # Visual style
     root.addObject('VisualStyle', displayFlags='showBehaviorModels showForceFields')
