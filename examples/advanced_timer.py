@@ -57,7 +57,8 @@ def createScene(root):
     ])
 
     # AnimationLoop
-    root.addObject('DefaultAnimationLoop')
+    root.addObject('NewtonRaphson' ,  maxNbIterationsNewton=5,
+                   maxNbIterationsLineSearch=1, alwaysAdvanceTime=True)
 
     # Visual style
     root.addObject('VisualStyle', displayFlags='showBehaviorModels showForceFields')
@@ -70,8 +71,7 @@ def createScene(root):
 
     # Create our mechanical node
     with root.addChild("meca") as meca:
-        meca.addObject("StaticEquilibriumIntegrationScheme",  maxNbIterationsNewton=5,
-                       maxNbIterationsLineSearch=1, alwaysAdvanceNewton=True)
+        meca.addObject("StaticEquilibriumIntegrationScheme")
         meca.addObject("CGLinearSolver", iterations=25, tolerance=1e-5, threshold=1e-5)
 
         meca.addObject('MechanicalObject', name='mo', position='@../grid.position')
