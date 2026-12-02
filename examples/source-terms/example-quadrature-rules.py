@@ -100,7 +100,7 @@ def createScene(root):
         "Sofa.GL.Component.Rendering2D",
     ])
 
-    root.addObject("DefaultAnimationLoop")
+    root.addObject("NewtonRaphson",  maxNbIterationsNewton="1", residualThreshold="1e-16")
     root.addObject("VisualStyle", displayFlags="showBehaviorModels showVisualModels showWireframe")
 
     with root.addChild("Labels") as labels:
@@ -138,7 +138,7 @@ def createScene(root):
     def addQuadratureDegreeNode(name, quadrature_degree, showColor, edgeColor):
         # Starts at rest, loaded by the manufactured body force, integrated with the given quadrature degree.
         with quadratureDegrees.addChild(name) as node:
-            node.addObject("StaticEquilibriumIntegrationScheme", maxNbIterationsNewton="1", residualThreshold="1e-16")
+            node.addObject("StaticEquilibriumIntegrationScheme")
             node.addObject("SparseLDLSolver", name="linear_solver", template="CompressedRowSparseMatrixd")
 
             node.addObject("MechanicalObject", name="dofs", template="Vec2", src="@../grid", showObject="true", drawMode="1", showObjectScale="0.005", showColor=showColor)
