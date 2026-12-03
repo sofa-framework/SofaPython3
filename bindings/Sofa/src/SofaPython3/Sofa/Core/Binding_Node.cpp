@@ -672,18 +672,6 @@ void sendEvent(Node* self, py::object pyUserData, char* eventName)
     self->propagateEvent(sofa::core::execparams::defaultInstance(), &event);
 }
 
-void executeSaveSnapshotVisitor(Node* self, Snapshot& snapshot)
-{
-    auto visitor = SaveSnapshotVisitor(nullptr,snapshot);
-    self->execute(visitor);
-}
-
-void executeLoadSnapshotVisitor(Node* self, Snapshot& snapshot)
-{
-    auto visitor = LoadSnapshotVisitor(nullptr,snapshot);
-    self->execute(visitor);
-}
-
 void executeMemorySave(Node* self, BaseComponent& object)
 {
     auto* manager = dynamic_cast<SnapshotManager*>(&object);
@@ -769,8 +757,6 @@ void moduleAddNode(py::module &m) {
     p.def("getMechanicalMapping", &getMechanicalMapping, sofapython3::doc::sofa::core::Node::getMechanicalMapping);
     p.def("sendEvent", &sendEvent, sofapython3::doc::sofa::core::Node::sendEvent);
     p.def("computeEnergy", &computeEnergy, sofapython3::doc::sofa::core::Node::computeEnergy);
-    p.def("executeSaveSnapshotVisitor", &executeSaveSnapshotVisitor);
-    p.def("executeLoadSnapshotVisitor", &executeLoadSnapshotVisitor);
     p.def("executeMemorySave", &executeMemorySave);
     p.def("executeMemoryLoad", &executeMemoryLoad);
 
