@@ -8,9 +8,10 @@ Nomenclature:
     μ: small-strain shear modulus (Pa)
     ν: Poisson's ratio
     K: bulk modulus (Pa)
+    ρ: density (kg/m³)
 """
 
-from Sofa.Units.Definitions import DimensionLess, Pa
+from Sofa.Units.Definitions import DimensionLess, Pa, kg, m
 
 from .models import (
     LinearElasticMaterial,
@@ -33,6 +34,7 @@ class DragonSkin20:
 
     name = "Dragon Skin 20"
     nu = 0.49 * DimensionLess
+    rho = 1080 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=4e5 * Pa)
     MooneyRivlin = MooneyRivlinMaterial(C10=2.47e5 * Pa, C01=-3.74e5 * Pa, C20=38.8 * Pa)
     NeoHookean = NeoHookeanMaterial(mu=2 * 2.07047e5 * Pa)
@@ -52,6 +54,7 @@ class DragonSkin30:
 
     name = "Dragon Skin 30"
     nu = 0.49 * DimensionLess
+    rho = 1080 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=4e5 * Pa)
     MooneyRivlin = MooneyRivlinMaterial(C10=2.47e5 * Pa, C01=-3.30e5 * Pa, C20=209 * Pa)
     NeoHookean = NeoHookeanMaterial(mu=2 * 2.4203e5 * Pa)
@@ -71,6 +74,7 @@ class Ecoflex0010:
 
     name = "Ecoflex 00-10"
     nu = 0.49 * DimensionLess
+    rho = 1040 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=4e4 * Pa)
     MooneyRivlin = MooneyRivlinMaterial(C10=2.18e4 * Pa, C01=-7.22e4 * Pa, C20=12.6 * Pa)
     NeoHookean = NeoHookeanMaterial(mu=2 * 2.264e4 * Pa)
@@ -90,6 +94,7 @@ class Ecoflex0030:
 
     name = "Ecoflex 00-30"
     nu = 0.49 * DimensionLess
+    rho = 1070 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=1e5 * Pa)
     MooneyRivlin = MooneyRivlinMaterial(C10=1.8e4 * Pa, C01=-4.69e4 * Pa, C20=43.4 * Pa)
     NeoHookean = NeoHookeanMaterial(mu=2 * 3.245e4 * Pa)
@@ -100,24 +105,28 @@ class Ecoflex0030:
 class Pebax2533:
     name = "Pebax 2533"
     nu = 0.4 * DimensionLess
+    rho = 1000 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=1.2e7 * Pa)
 
 
 class Pebax4033:
     name = "Pebax 4033"
     nu = 0.4 * DimensionLess
+    rho = 1000 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=7.3e7 * Pa)
 
 
 class Pebax6333:
     name = "Pebax 6333"
     nu = 0.4 * DimensionLess
+    rho = 1010 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=3e8 * Pa)
 
 
 class Pebax7233:
     name = "Pebax 7233"
     nu = 0.4 * DimensionLess
+    rho = 1010 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=5.1e8 * Pa)
 
 
@@ -129,12 +138,14 @@ class PLA:
 
     name = "PLA"
     nu = 0.3 * DimensionLess
+    rho = 1240 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=3e9 * Pa)
 
 
 class TPU:
     name = "TPU"
     nu = 0.45 * DimensionLess
+    rho = 1200 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=1e8 * Pa)
 
 
