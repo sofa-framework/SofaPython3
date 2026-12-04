@@ -43,8 +43,6 @@ def createScene(root):
                 beam.addObject("EigenSparseLU", template="CompressedRowSparseMatrixd")
                 beam.addObject("RegularGridTopology", name="grid", nx=9, ny=3, nz=3, min=[0, y, z], max=[0.1, y + 0.01, z + 0.01])
                 beam.addObject("MechanicalObject", template="Vec3")
-                beam.addObject("NodalMassDensity", property=1000)
-                beam.addObject("FEMMass", template="Vec3,Hexahedron")
                 beam.addObject("BoxROI", name="clampedEnd", box=[-0.0001, -1, -1, 0.0001, 1, 1])
                 beam.addObject("FixedProjectiveConstraint", indices="@clampedEnd.indices")
                 forceFieldData = {"symmetrizeTangent": False} if model == "LinearElastic" else None

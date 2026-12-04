@@ -35,6 +35,9 @@ class Material(Sofa.Prefab):
         time, length, mass = (getattr(Definitions, symbol) for symbol in self.units.value.split())
         units = MechanicalUnitSystem(time, length, mass)
 
+        self.addObject("NodalMassDensity", name="massDensity", property=units(material.rho))
+        self.addObject("FEMMass", name="mass", template=self.template.value, nodalMassDensity="@massDensity")
+
         sofa_data = {}
         for name, value in constitutive_model.to_sofa_data(self.poissonRatio.value, spatial_dimension).items():
             sofa_data[name] = units(value)
