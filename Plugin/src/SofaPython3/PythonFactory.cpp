@@ -257,15 +257,15 @@ using EigenMatrixTypes = std::tuple<
     Eigen::Matrix4f, Eigen::Matrix4d>;
 
 template<typename Tuple, std::size_t... I>
-std::map<const AbstractTypeInfo*, EigenMatrixCasters>
+std::map<const std::string, EigenMatrixCasters>
 makeEigenMatrixCasters(std::index_sequence<I...>)
 {
-    return { { sofa::defaulttype::VirtualTypeInfo<std::tuple_element_t<I, Tuple>>::get(),
+    return { { sofa::defaulttype::VirtualTypeInfo<std::tuple_element_t<I, Tuple>>::GetTypeName(),
                { &eigenMatrixToPython<std::tuple_element_t<I, Tuple>>,
                  &eigenMatrixFromPython<std::tuple_element_t<I, Tuple>> } }... };
 }
 
-std::map<const AbstractTypeInfo*, EigenMatrixCasters>& eigenMatrixCasters()
+std::map<const std::string, EigenMatrixCasters>& eigenMatrixCasters()
 {
     static auto table =
         makeEigenMatrixCasters<EigenMatrixTypes>(
@@ -292,20 +292,16 @@ py::object PythonFactory::valueToPython_ro(sofa::core::objectmodel::BaseData* da
         return std::move(a);
     }
 
+    /// If we cannot find the iterator... this may be because it is not yet registered
+    /// in the map. So we explore all register caster to find if one match, if it does
+    /// then we register the abstractype and use the corresponding caster.
+    auto typeinfo = data->getValueTypeInfo();
+    auto it = eigenMatrixCasters().find(typeinfo->getTypeName());
+
     /// Eigen matrices (see sofa/core/data/Data[Eigen].h) are exposed as
     /// read-only numpy views on the matrix storage (no copy).
-    if(const auto it = eigenMatrixCasters().find(data->getValueTypeInfo());
-       it == eigenMatrixCasters().end())
+    if(it != eigenMatrixCasters().end())
     {
-        /// If there is no caster registered for this AbstractTypeInfo we search if we are in the case
-        /// of a duplicated AbstractTypeInfo. If we find one we add it to the caster map.
-        for(auto& [k,v] : eigenMatrixCasters()){
-            if( *(k->type_info()) == *(nfo.type_info()) ){
-                eigenMatrixCasters()[&nfo] = v;
-                return v.toPython(data);
-            }
-        }
-    }else{
         return it->second.toPython(data);
     }
 
@@ -409,7 +405,7 @@ void PythonFactory::fromPython(BaseData* d, const py::object& o)
         /// Eigen matrices (see sofa/core/data/Data[Eigen].h) can be set from a
         /// numpy array or a (nested) sequence. Other python objects (e.g. strings)
         /// still go through the read() fallback below.
-        if(const auto it = eigenMatrixCasters().find(d->getValueTypeInfo());
+        if(const auto it = eigenMatrixCasters().find(d->getValueTypeInfo()->getTypeName());
            it != eigenMatrixCasters().end())
         {
             if(py::isinstance<py::array>(o) || py::isinstance<py::list>(o) || py::isinstance<py::tuple>(o))

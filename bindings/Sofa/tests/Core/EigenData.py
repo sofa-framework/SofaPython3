@@ -15,6 +15,7 @@ class Test(unittest.TestCase):
         root = create_scene()
         c = root.addObject("Binding_BaseObject_MockComponent", name="c")
         m = c.matrixXf.value
+        print("VALUE TYPE IS: ", type(m))
         self.assertIsInstance(m, numpy.ndarray)
         self.assertEqual(m.shape, (2, 2))
         self.assertEqual(m.dtype, numpy.dtype(numpy.float32))
