@@ -31,19 +31,22 @@ class TimerController(Sofa.Core.Controller):
             # inside the step, so the records are directly at its level.
             step = records.get('Simulation::animate', records)
 
-            step_time = step['solve']['Mechanical (meca)']['total_time']
-            print(f"Step took {step_time:.2f} ms")
-
-            newton = step['solve']['Mechanical (meca)']['StaticEquilibriumIntegrationScheme::Integrate']
-
-            # 'NewtonStep' is a dict when there was a single iteration, a list otherwise
-            newton_steps = newton['NewtonStep']
+            # With the NewtonRaphson time integrator, the Newton iterations are steps of the
+            # animation loop itself: 'NewtonStep' is a dict when there was a single iteration,
+            # a list otherwise
+            newton_steps = step['NewtonStep']
             if not isinstance(newton_steps, list):
                 newton_steps = [newton_steps]
 
+            # The timer is still running when this event is received: the step has no 'total_time'
+            # yet. Use the end of the last Newton iteration as the solve duration.
+            solve_time = newton_steps[-1]['end_time']
+            nb_iterations = int(step['nb_iterations'])
+            print(f"Newton solve took {solve_time:.2f} ms ({nb_iterations} iterations, residual {step['residual']:.3g})")
+
             for i, newton_step in enumerate(newton_steps):
                 total_time = newton_step['total_time']
-                CG_iterations = newton_step['MBKSolve']['CG iterations']
+                CG_iterations = newton_step['solveLinearEquation']['Mechanical (meca)']['MBKSolve']['CG iterations']
                 print(f"  Newton iteration #{i} took {total_time:.2f} ms using {int(CG_iterations)} CG iterations")
         finally:
             # Always close the manual timer, even if the records were not as expected,
