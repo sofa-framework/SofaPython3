@@ -23,19 +23,36 @@ class TimerController(Sofa.Core.Controller):
             Timer.begin("cg_timer")
 
     def onAnimateEndEvent(self, event):
-        records = Timer.getRecords("Animate" if self.use_sofa_profiler_timer else "cg_timer")
+        try:
+            records = Timer.getRecords("Animate" if self.use_sofa_profiler_timer else "cg_timer")
 
-        step_time = records['solve']['Mechanical (meca)']['total_time']
-        print(f"Step took {step_time:.2f} ms")
+            # The 'Animate' timer is started by the GUI before the simulation step, so the step
+            # records are nested under 'Simulation::animate'. The manual 'cg_timer' is started
+            # inside the step, so the records are directly at its level.
+            step = records.get('Simulation::animate', records)
 
-        nb_iterations = records['solve']['Mechanical (meca)']['StaticEquilibriumIntegrationScheme::Integrate']['nb_iterations']
-        for i in range(int(nb_iterations)):
-            total_time = records['solve']['Mechanical (meca)']['StaticEquilibriumIntegrationScheme::Integrate']['NewtonStep'][i]['total_time']
-            CG_iterations = records['solve']['Mechanical (meca)']['StaticEquilibriumIntegrationScheme::Integrate']['NewtonStep'][i]['MBKSolve']['CG iterations']
-            print(f"  Newton iteration #{i} took {total_time:.2f} ms using {int(CG_iterations)} CG iterations")
+            # With the NewtonRaphson time integrator, the Newton iterations are steps of the
+            # animation loop itself: 'NewtonStep' is a dict when there was a single iteration,
+            # a list otherwise
+            newton_steps = step['NewtonStep']
+            if not isinstance(newton_steps, list):
+                newton_steps = [newton_steps]
 
-        if not self.use_sofa_profiler_timer:
-            Timer.end("cg_timer")
+            # The timer is still running when this event is received: the step has no 'total_time'
+            # yet. Use the end of the last Newton iteration as the solve duration.
+            solve_time = newton_steps[-1]['end_time']
+            nb_iterations = int(step['nb_iterations'])
+            print(f"Newton solve took {solve_time:.2f} ms ({nb_iterations} iterations, residual {step['residual']:.3g})")
+
+            for i, newton_step in enumerate(newton_steps):
+                total_time = newton_step['total_time']
+                CG_iterations = newton_step['solveLinearEquation']['Mechanical (meca)']['MBKSolve']['CG iterations']
+                print(f"  Newton iteration #{i} took {total_time:.2f} ms using {int(CG_iterations)} CG iterations")
+        finally:
+            # Always close the manual timer, even if the records were not as expected,
+            # otherwise the timer stack of SOFA is left unbalanced
+            if not self.use_sofa_profiler_timer:
+                Timer.end("cg_timer")
 
 
 # Scene creation - This is automatically called by SofaPython3 when using runSofa
@@ -57,7 +74,8 @@ def createScene(root):
     ])
 
     # AnimationLoop
-    root.addObject('DefaultAnimationLoop')
+    root.addObject('NewtonRaphson' ,  maxNbIterationsNewton=5,
+                   maxNbIterationsLineSearch=1, alwaysAdvanceTime=True)
 
     # Visual style
     root.addObject('VisualStyle', displayFlags='showBehaviorModels showForceFields')
@@ -70,8 +88,7 @@ def createScene(root):
 
     # Create our mechanical node
     with root.addChild("meca") as meca:
-        meca.addObject("StaticEquilibriumIntegrationScheme",  maxNbIterationsNewton=5,
-                       maxNbIterationsLineSearch=1, alwaysAdvanceNewton=True)
+        meca.addObject("StaticEquilibriumIntegrationScheme")
         meca.addObject("CGLinearSolver", iterations=25, tolerance=1e-5, threshold=1e-5)
 
         meca.addObject('MechanicalObject', name='mo', position='@../grid.position')
