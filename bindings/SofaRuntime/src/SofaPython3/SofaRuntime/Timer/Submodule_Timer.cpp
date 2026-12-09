@@ -57,12 +57,23 @@ py::dict getRecords(const std::string & id) {
     // Each element in the stack corresponds to a different level in the timer hierarchy.
     std::stack<py::dict> hierarchyStack;
 
+    // Labels of the steps currently open, parallel to hierarchyStack. Used to detect
+    // the end of a step that started before the timer began (its begin was never
+    // recorded), which must not close a level of this timer.
+    std::stack<std::string> labelStack;
+
     // Current dictionary being processed at the top of the stack
     // Represents the most recently created level in the timer hierarchy.
     py::dict currentLevel;
 
+    // Root of the hierarchy (contains the timer level), and the timer level itself
+    py::dict root;
+    py::dict timerLevel;
+    bool hasTimerLevel = false;
+
     py::dict token_temp;
-    hierarchyStack.push(currentLevel);
+    hierarchyStack.push(root);
+    labelStack.push("");
     std::optional<ctime_t> referenceTime;
 
     for (const auto& r : records)
@@ -107,6 +118,8 @@ py::dict getRecords(const std::string & id) {
             if (r.type == Record::RBEGIN)
             {
                 referenceTime = r.time;
+                timerLevel = currentLevel;
+                hasTimerLevel = true;
             }
             if (!referenceTime.has_value())
             {
@@ -115,16 +128,29 @@ py::dict getRecords(const std::string & id) {
             }
             currentLevel["start_time"] = getTime(r.time, *referenceTime);
             hierarchyStack.push(currentLevel);
+            labelStack.push(r.label);
             break;
         case Record::REND: // Timer ends
         case Record::RSTEP_END: // Step ends
+            // The end of a step that was already open when the timer began: its begin was not
+            // recorded, so there is no level to close. Ignore it.
+            if (hierarchyStack.size() <= 1 || labelStack.top() != r.label)
+            {
+                break;
+            }
+            if (!referenceTime.has_value())
+            {
+                msg_error("Timer::getRecords") << "Reference time not set.";
+                break;
+            }
             currentLevel = hierarchyStack.top();
             currentLevel["end_time"] = getTime(r.time, *referenceTime);
             currentLevel["total_time"] = getTime(r.time, *referenceTime) - py::cast<float>(currentLevel["start_time"]);
             hierarchyStack.pop();
+            labelStack.pop();
             break;
         case Record::RVAL_SET: // Sets a value
-        case Record::RVAL_ADD: // Sets a value
+        case Record::RVAL_ADD: // Adds a value
             currentLevel = hierarchyStack.top();
             currentLevel[r.label.c_str()] = r.val;
             break;
@@ -137,31 +163,16 @@ py::dict getRecords(const std::string & id) {
         }
     }
 
-    // There should be two remaining records: Top level "record" + "timer starts". The "timer starts" record remains in
-    // the stack since we normally get the records before the timer ends (ending the timer in Sofa destroys the
-    // records...)
-    if (hierarchyStack.size() == 2)
+    // Steps still open at this point started inside the recording and have not ended yet
+    // (typically the scope from which this function is called, e.g. the propagation of the
+    // AnimateEndEvent). They are left in the hierarchy with only a "start_time". Steps that
+    // were already open when the timer began are not part of the records at all.
+    // The returned dictionary is the level of the timer itself.
+    if (hasTimerLevel)
     {
-        currentLevel = hierarchyStack.top();
-        hierarchyStack.pop();
+        return timerLevel;
     }
-    else if (hierarchyStack.size() == 1)
-    {
-        // This should not happen unless we successfully got the timer records AFTER the timer has ends, which would mean
-        // that Sofa's advanced timer has improved, let not warn the user for that.
-        currentLevel = hierarchyStack.top();
-    }
-
-    // Pop the last token ("records")
-    hierarchyStack.pop();
-
-    // The stack should be empty by now
-    if (!hierarchyStack.empty())
-    {
-        msg_error("Timer::getRecords") << "Records stack leaked (" << hierarchyStack.size() << " elements).";
-    }
-
-    return currentLevel;
+    return root;
 }
 
 py::module addSubmoduleTimer(py::module &m)
