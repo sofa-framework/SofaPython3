@@ -26,6 +26,8 @@ class DragonSkin20:
     """L. Marechal, P. Balland, L. Lindenroth, F. Petrou, C. Kontovounisios and F. Bello, "Toward a Common Framework and
     Database of Materials for Soft Robotics," Soft Robotics, 2020, doi: 10.1089/soro.2019.0115.
 
+    Density: Smooth-On, "Technical Data Charts," https://www.smooth-on.com/assets/pdf/Technical_Data_Charts.pdf.
+
     Neo-Hookean: W = μ(I₁ − 3)
     Mooney-Rivlin: W = C10(I₁ − 3) + C01(I₂ − 3) + C20(I₁ − 3)²
     Yeoh: W = Σ C_i(I₁ − 3)^i
@@ -45,6 +47,8 @@ class DragonSkin20:
 class DragonSkin30:
     """L. Marechal, P. Balland, L. Lindenroth, F. Petrou, C. Kontovounisios and F. Bello, "Toward a Common Framework and
     Database of Materials for Soft Robotics," Soft Robotics, 2020, doi: 10.1089/soro.2019.0115.
+
+    Density: Smooth-On, "Technical Data Charts," https://www.smooth-on.com/assets/pdf/Technical_Data_Charts.pdf.
 
     Neo-Hookean: W = μ(I₁ − 3)
     Mooney-Rivlin: W = C10(I₁ − 3) + C01(I₂ − 3) + C20(I₁ − 3)²
@@ -66,6 +70,8 @@ class Ecoflex0010:
     """L. Marechal, P. Balland, L. Lindenroth, F. Petrou, C. Kontovounisios and F. Bello, "Toward a Common Framework and
     Database of Materials for Soft Robotics," Soft Robotics, 2020, doi: 10.1089/soro.2019.0115.
 
+    Density: Smooth-On, "Technical Data Charts," https://www.smooth-on.com/assets/pdf/Technical_Data_Charts.pdf.
+
     Neo-Hookean: W = μ(I₁ − 3)
     Mooney-Rivlin: W = C10(I₁ − 3) + C01(I₂ − 3) + C20(I₁ − 3)²
     Yeoh: W = Σ C_i(I₁ − 3)^i
@@ -86,6 +92,8 @@ class Ecoflex0030:
     """L. Marechal, P. Balland, L. Lindenroth, F. Petrou, C. Kontovounisios and F. Bello, "Toward a Common Framework and
     Database of Materials for Soft Robotics," Soft Robotics, 2020, doi: 10.1089/soro.2019.0115.
 
+    Density: Smooth-On, "Technical Data Charts," https://www.smooth-on.com/assets/pdf/Technical_Data_Charts.pdf.
+
     Neo-Hookean: W = μ(I₁ − 3)
     Mooney-Rivlin: W = C10(I₁ − 3) + C01(I₂ − 3) + C20(I₁ − 3)²
     Yeoh: W = Σ C_i(I₁ − 3)^i
@@ -103,6 +111,10 @@ class Ecoflex0030:
 
 
 class Pebax2533:
+    """Density: Arkema, "PEBAX® 2533 SA 01 Technical Data Sheet,"
+    https://hpp.arkema.com/assets/arkema/TDS_PEBAX%C2%AE%202533%20SA%2001_en_WW.pdf.
+    """
+
     name = "Pebax 2533"
     nu = 0.4 * DimensionLess
     rho = 1000 * kg / m**3
@@ -110,6 +122,10 @@ class Pebax2533:
 
 
 class Pebax4033:
+    """Density: Arkema, "PEBAX® 4033 SA 01 Technical Data Sheet,"
+    https://hpp.arkema.com/assets/arkema/TDS_PEBAX%C2%AE%204033%20SA%2001_en_WW.pdf.
+    """
+
     name = "Pebax 4033"
     nu = 0.4 * DimensionLess
     rho = 1000 * kg / m**3
@@ -117,6 +133,10 @@ class Pebax4033:
 
 
 class Pebax6333:
+    """Density: Arkema, "PEBAX® 6333 SA 01 Technical Data Sheet,"
+    https://hpp.arkema.com/assets/arkema/TDS_PEBAX%C2%AE%206333%20SA%2001_en_WW.pdf.
+    """
+
     name = "Pebax 6333"
     nu = 0.4 * DimensionLess
     rho = 1010 * kg / m**3
@@ -124,6 +144,10 @@ class Pebax6333:
 
 
 class Pebax7233:
+    """Density: Arkema, "PEBAX® 7233 SA 01 Technical Data Sheet,"
+    https://hpp.arkema.com/assets/arkema/TDS_PEBAX%C2%AE%207233%20SA%2001_en_WW.pdf.
+    """
+
     name = "Pebax 7233"
     nu = 0.4 * DimensionLess
     rho = 1010 * kg / m**3
@@ -134,6 +158,9 @@ class PLA:
     """A. Ouyoucef, Q. Peyron, G. Zheng and F. Boyer, "Modeling, analysis and design of an extensible planar parallel
     tendon actuated continuum robot," 2025 IEEE 8th International Conference on Soft Robotics (RoboSoft), 2025,
     doi: 10.1109/RoboSoft63089.2025.11020851.
+
+    Density: Recreus, "PLA Technical Data Sheet," 2020,
+    https://3d.nice-cdn.com/upload/file/PLA_TECHNICAL_DATA_SHEET_TDS_2020%5B0%5D.pdf.
     """
 
     name = "PLA"
@@ -143,9 +170,12 @@ class PLA:
 
 
 class TPU:
+    """Density: NinjaTek, "NinjaFlex Technical Specifications," https://ninjatek.com/support/technical-specs/.
+    """
+
     name = "TPU"
     nu = 0.45 * DimensionLess
-    rho = 1200 * kg / m**3
+    rho = 1190 * kg / m**3
     LinearElastic = LinearElasticMaterial(E=1e8 * Pa)
 
 
