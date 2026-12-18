@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-24.04, macos-15, windows-latest]
-        sofa_branch: [master]
+        sofa_branch: [v26.12]
         python_version: ['3.12']
 
     steps:
